@@ -1,16 +1,16 @@
-# IDX-2 ESPHome Firmware
+# IDX ESPHome Firmware
 
-This repository contains the ESPHome firmware configuration for the Analogue Desk Co. `IDX-2` hardware project.
+This repository contains the ESPHome firmware configuration for the Analogue Desk Co. `IDX-3.1` hardware project.
 
-> Learn more here: https://analoguedesk.co/products/idx-2
+> Learn more here: https://analoguedesk.co/products/idx
 
-The `IDX-2` is an open-architecture physical display device that maps digital data into a motor-driven gauge with RGB ambience.
+The `IDX` is an open-architecture physical display device that maps digital data into a motor-driven gauge with RGB ambience.
 
-> This repo is linked from the official `IDX-2` user manual. See https://docs.analoguedesk.co
+> This repo is linked from the official `IDX-3.1` user manual. See https://docs.analoguedesk.co
 
 ## Repository contents
 
-- `idx2.yaml` — ESPHome project definition
+- `idx.yaml` — ESPHome project definition
 - `esphome_extras.h` — additional ESPHome C++ helpers and task logic
 - `SwitecX25.h` / `SwitecX25.cpp` — stepper motor driver code
 - `secrets.example.yaml` — example Wi-Fi and OTA secrets file
@@ -23,10 +23,11 @@ The `IDX-2` is an open-architecture physical display device that maps digital da
 1. Copy `secrets.example.yaml` to `secrets.yaml` and fill in your credentials.
 2. Ensure Docker Desktop is running.
 3. From the repo root:
-   - On Windows PowerShell: `.uild.ps1`
+   - On Windows PowerShell: `.\build.ps1`
    - On macOS/Linux: `./build.sh`
-4. The firmware binary will be written to `output/firmware.bin`.
-5. Flash the binary using the IDX-2 web UI or your normal ESPHome/OTA workflow.
+4. Two firmware binaries are written to `output/`:
+   - `firmware.factory.bin` — full image (bootloader, partition table and app). Use this for a first install via https://web.esphome.io.
+   - `firmware.ota.bin` — app only. Use this for OTA updates or your normal ESPHome workflow.
 
 ## Secrets and credentials
 
@@ -41,7 +42,7 @@ Use `secrets.example.yaml` as the template for:
 ## Hardware and network notes
 
 - USB-C 5V power input
--- If operating the 6 LED version (IDX-2), operate LEDs at max 70% brightness with 0.5A supply. 
+-- If operating the 6 LED version (IDX-3.1), operate LEDs at max 70% brightness with 0.5A supply. 
 - Requires 2.4 GHz WPA2 Wi-Fi (not 5 GHz-only)
 
 ## License

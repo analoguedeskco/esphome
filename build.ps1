@@ -10,8 +10,9 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 #
-# Build the IDX-2 ESPHome firmware using the official Docker image.
-# Output: .esphome/build/idx2/.pioenvs/idx2/firmware.bin
+# Build the IDX ESPHome firmware using the official Docker image.
+# Output: output\firmware.factory.bin (full image, first install via web.esphome.io)
+#         output\firmware.ota.bin     (app only, OTA / IDX web UI)
 #
 # Usage: .\build.ps1
 # Requires Docker Desktop to be running.
@@ -35,14 +36,14 @@ docker run --rm `
     -v "esphome-build:/config/.esphome" `
     -v "esphome-cache:/cache" `
     ghcr.io/esphome/esphome `
-    compile idx2.yaml
+    compile idx.yaml
 
 if ($LASTEXITCODE -ne 0) {
     Write-Error "Build failed."
     exit 1
 }
 
-# Extract binary from the named volume via a minimal container
+# Extract binaries from the named volume via a minimal container
 $OutputDir = "$ScriptDir\output"
 New-Item -ItemType Directory -Force -Path $OutputDir | Out-Null
 
@@ -50,18 +51,21 @@ docker run --rm `
     -v "esphome-build:/build" `
     -v "${OutputDir}:/output" `
     alpine `
-    cp /build/build/idx2/.pioenvs/idx2/firmware.bin /output/firmware.bin
+    cp /build/build/idx/build/firmware.factory.bin /build/build/idx/build/firmware.ota.bin /output/
 
 if ($LASTEXITCODE -ne 0) {
-    Write-Error "Failed to extract firmware binary."
+    Write-Error "Failed to extract firmware binaries."
     exit 1
 }
 
-$Size = [math]::Round((Get-Item "$OutputDir\firmware.bin").Length / 1KB, 0)
+$FactorySize = [math]::Round((Get-Item "$OutputDir\firmware.factory.bin").Length / 1KB, 0)
+$OtaSize = [math]::Round((Get-Item "$OutputDir\firmware.ota.bin").Length / 1KB, 0)
 Write-Host ""
 Write-Host "Build complete!" -ForegroundColor Green
-Write-Host "Binary : $OutputDir\firmware.bin"
-Write-Host "Size   : $Size KB"
+Write-Host "Factory : $OutputDir\firmware.factory.bin ($FactorySize KB)"
+Write-Host "OTA     : $OutputDir\firmware.ota.bin ($OtaSize KB)"
 Write-Host ""
-Write-Host "Flash via the IDX-2 web UI:"
-Write-Host "  Advanced -> Flash ESPHome -> select esphome\output\firmware.bin"
+Write-Host "First install via https://web.esphome.io:"
+Write-Host "  Select esphome\output\firmware.factory.bin"
+Write-Host "Updates via OTA:"
+Write-Host "  Use esphome\output\firmware.ota.bin"

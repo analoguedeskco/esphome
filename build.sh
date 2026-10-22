@@ -11,8 +11,9 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 #
-# Build the IDX-2 ESPHome firmware using the official Docker image.
-# Output: .esphome/build/idx2/.pioenvs/idx2/firmware.bin
+# Build the IDX ESPHome firmware using the official Docker image.
+# Output: output/firmware.factory.bin (full image, first install via web.esphome.io)
+#         output/firmware.ota.bin     (app only, OTA / IDX web UI)
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -31,22 +32,25 @@ docker run --rm \
   -v "esphome-cache:/cache" \
   -v "esphome-build:/config/.esphome" \
   ghcr.io/esphome/esphome \
-  compile idx2.yaml
+  compile idx.yaml
 
 mkdir -p "$SCRIPT_DIR/output"
 
-# Extract binary from the named volume via a minimal container
+# Extract binaries from the named volume via a minimal container
 docker run --rm \
   -v "esphome-build:/build" \
   -v "$SCRIPT_DIR/output:/output" \
   alpine \
-  cp /build/build/idx2/.pioenvs/idx2/firmware.bin /output/firmware.bin
+  cp /build/build/idx/build/firmware.factory.bin /build/build/idx/build/firmware.ota.bin /output/
 
-SIZE=$(wc -c < "$SCRIPT_DIR/output/firmware.bin")
+FACTORY_SIZE=$(wc -c < "$SCRIPT_DIR/output/firmware.factory.bin")
+OTA_SIZE=$(wc -c < "$SCRIPT_DIR/output/firmware.ota.bin")
 echo ""
 echo "Build complete!"
-echo "Binary : $SCRIPT_DIR/output/firmware.bin"
-echo "Size   : $((SIZE / 1024)) KB"
+echo "Factory : $SCRIPT_DIR/output/firmware.factory.bin ($((FACTORY_SIZE / 1024)) KB)"
+echo "OTA     : $SCRIPT_DIR/output/firmware.ota.bin ($((OTA_SIZE / 1024)) KB)"
 echo ""
-echo "Flash via the IDX-2 web UI:"
-echo "  Advanced → Flash ESPHome → select esphome/output/firmware.bin"
+echo "First install via https://web.esphome.io:"
+echo "  Select esphome/output/firmware.factory.bin"
+echo "Updates via OTA:"
+echo "  Use esphome/output/firmware.ota.bin"
