@@ -64,9 +64,9 @@ logger:
 
 # WS2812B LEDs — 6 addressable RGB LEDs on GPIO8, controlled as one light entity
 light:
-  - platform: neopixelbus
-    type: GRB
-    variant: WS2812
+  - platform: esp32_rmt_led_strip
+    channel_colors: GRB
+    chipset: WS2812
     pin: GPIO8
     num_leds: 6
     name: "LEDs"
